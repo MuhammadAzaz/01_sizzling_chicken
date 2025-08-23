@@ -1,0 +1,1 @@
+export default function Variants(){ return <h1 className="text-xl font-bold">Variants</h1>; }

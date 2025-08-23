@@ -1,0 +1,1 @@
+export default function PayoutCycles(){ return <h1 className="text-xl font-bold">Payout Cycles</h1>; }

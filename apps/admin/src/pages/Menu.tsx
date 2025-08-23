@@ -1,0 +1,1 @@
+export default function Menu(){ return <h1 className="text-xl font-bold">Menu Items</h1>; }

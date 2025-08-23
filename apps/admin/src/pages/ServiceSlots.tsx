@@ -1,0 +1,1 @@
+export default function ServiceSlots(){ return <h1 className="text-xl font-bold">Service Slots</h1>; }
