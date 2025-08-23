@@ -16,6 +16,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import PageShell from "./components/layout/PageShell";
 import Dashboard from "./pages/Dashboard";
+import Users from "./pages/Users";
+
 
 export default function App() {
   return (
@@ -23,6 +25,7 @@ export default function App() {
       <PageShell>
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/users" element={<Users />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </PageShell>
