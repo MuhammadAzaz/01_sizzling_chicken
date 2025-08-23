@@ -1,4 +1,4 @@
-const BASE_URL = "/api"; // change if your backend is on a different host
+const BASE_URL = "http://localhost:4000/api"; // change if your backend is on a different host
 
 export class ApiError extends Error {
   status: number;
@@ -11,7 +11,8 @@ export class ApiError extends Error {
 }
 
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  console.log(`API ${BASE_URL}${path}`);
+    const res = await fetch(`${BASE_URL}${path}`, {
     credentials: "include", // send cookies/JWT if set
     headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
     ...init,

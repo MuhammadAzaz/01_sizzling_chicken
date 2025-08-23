@@ -15,20 +15,33 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import PageShell from "./components/layout/PageShell";
+
+// pages
+import LoginPage from "./pages/admin-login-page";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
-
 
 export default function App() {
   return (
     <BrowserRouter>
-      <PageShell>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/users" element={<Users />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </PageShell>
+      <Routes>
+        {/* Public route → NO sidebar/topbar */}
+        <Route path="/" element={<LoginPage />} />
+
+        {/* Admin routes → wrapped in PageShell (sidebar/topbar) */}
+        <Route
+          path="/*"
+          element={
+            <PageShell>
+              <Routes>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/users" element={<Users />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </PageShell>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   );
 }

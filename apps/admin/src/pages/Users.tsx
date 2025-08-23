@@ -4,35 +4,54 @@ import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
 import UserForm from "../components/forms/UserForm";
 import type { User } from "../lib/types/users";
-import { listUsers, createUser, updateUser, toggleUserActive } from "../lib/api/users";
+import {
+  listUsers,
+  createUser,
+  updateUser,
+  toggleUserActive,
+} from "../lib/api/users";
 
 export default function Users() {
+  // search & data
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // modals
   const [openCreate, setOpenCreate] = useState(false);
   const [editRow, setEditRow] = useState<User | null>(null);
 
   async function refresh() {
     setLoading(true);
+    setError(null);
     try {
       const data = await listUsers(q);
       setRows(data);
+    } catch (e: any) {
+      setError(e?.message || "Failed to load users");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => { refresh(); }, []);
   useEffect(() => {
-    const t = setTimeout(refresh, 250); // debounce search
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // debounce search
+  useEffect(() => {
+    const t = setTimeout(refresh, 300);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
   const total = useMemo(() => rows.length, [rows]);
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Users</h1>
         <div className="flex items-center gap-3">
@@ -46,8 +65,17 @@ export default function Users() {
         </div>
       </div>
 
+      {/* Meta */}
       <div className="text-xs text-zinc-400">Total: {total}</div>
 
+      {/* Error */}
+      {error && (
+        <div className="rounded-lg border border-red-900 bg-red-950/40 text-red-200 px-4 py-2">
+          {error}
+        </div>
+      )}
+
+      {/* Table */}
       <Table>
         <T>
           <thead>
@@ -93,14 +121,21 @@ export default function Users() {
                   </Td>
                   <Td>
                     <div className="flex items-center gap-2">
-                      <Button className="px-2 py-1 text-xs" onClick={() => setEditRow(u)}>
+                      <Button
+                        className="px-2 py-1 text-xs"
+                        onClick={() => setEditRow(u)}
+                      >
                         Edit
                       </Button>
                       <Button
                         className="px-2 py-1 text-xs bg-zinc-800 hover:opacity-90"
                         onClick={async () => {
-                          await toggleUserActive(u.id);
-                          refresh();
+                          try {
+                            await toggleUserActive(u.id);
+                            refresh();
+                          } catch (e: any) {
+                            setError(e?.message || "Failed to toggle status");
+                          }
                         }}
                       >
                         {u.is_active ? "Deactivate" : "Activate"}
@@ -117,15 +152,22 @@ export default function Users() {
       {/* Create Modal */}
       {openCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setOpenCreate(false)} />
+          <div
+            className="absolute inset-0 bg-black/60"
+            onClick={() => setOpenCreate(false)}
+          />
           <div className="relative w-full max-w-lg rounded-xl border border-[var(--line)] bg-[var(--panel)] p-6">
             <div className="text-lg font-semibold mb-4">Create User</div>
             <UserForm
               submitLabel="Create"
               onSubmit={async (v) => {
-                await createUser(v as any);
-                setOpenCreate(false);
-                refresh();
+                try {
+                  await createUser(v as any);
+                  setOpenCreate(false);
+                  refresh();
+                } catch (e: any) {
+                  setError(e?.message || "Failed to create user");
+                }
               }}
             />
           </div>
@@ -135,16 +177,30 @@ export default function Users() {
       {/* Edit Modal */}
       {editRow && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setEditRow(null)} />
-          <div className="relative w-full max-w-lg rounded-xl border border-[var(--line)] bg-[var(--panel)] p-6">
+          <div
+            className="absolute inset-0 bg-black/60"
+            onClick={() => setEditRow(null)}
+          />
+        <div className="relative w-full max-w-lg rounded-xl border border-[var(--line)] bg-[var(--panel)] p-6">
             <div className="text-lg font-semibold mb-4">Edit User</div>
             <UserForm
               initial={editRow}
               submitLabel="Save Changes"
               onSubmit={async (v) => {
-                await updateUser(editRow.id, v as any);
-                setEditRow(null);
-                refresh();
+                try {
+                  // if password is empty, don't send it
+                  const { password, ...rest } = v as any;
+                  const payload =
+                    password && password.trim().length > 0
+                      ? { ...rest, password }
+                      : rest;
+
+                  await updateUser(editRow.id, payload);
+                  setEditRow(null);
+                  refresh();
+                } catch (e: any) {
+                  setError(e?.message || "Failed to update user");
+                }
               }}
             />
           </div>
